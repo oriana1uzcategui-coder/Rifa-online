@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🎯 Rifa Online</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { 
+            font-family: Arial; 
+            margin: 20px; 
+            background: #f0f8ff;
+            text-align: center;
+        }
+        .number { 
+            display: inline-block; 
+            width: 50px; 
+            height: 50px; 
+            margin: 5px; 
+            text-align: center; 
+            line-height: 50px; 
+            border: 2px solid #333; 
+            cursor: pointer; 
+            background: #90EE90; 
+            font-weight: bold;
+            border-radius: 8px;
+        }
+        .number.selected { background: #4CAF50; color: white; }
+        .number.taken { background: #FF6B6B; color: white; cursor: not-allowed; }
+        input, button { 
+            padding: 12px; 
+            margin: 8px 0; 
+            width: 90%; 
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        .section { 
+            background: white; 
+            padding: 15px; 
+            margin: 15px auto; 
+            border-radius: 10px;
+            max-width: 500px;
+        }
+        h1 { color: #2E8B57; }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 RIFA ONLINE</h1>
+    <p>Selecciona tu número del 1 al 100</p>
+    
+    <div class="section">
+        <h3>📍 Paso 1: Elige tu número</h3>
+        <div id="numbers"></div>
+        <p><strong>Número seleccionado: <span id="selected">-</span></strong></p>
+    </div>
+
+    <div class="section">
+        <h3>📝 Paso 2: Tus datos</h3>
+        <input type="text" id="name" placeholder="👤 Nombre completo">
+        <input type="email" id="email" placeholder="📧 Email">
+        <input type="tel" id="phone" placeholder="📞 Teléfono">
+        <button onclick="register()">✅ PARTICIPAR EN RIFA</button>
+        <p id="message" style="color: green; display: none;">✅ ¡Registrado correctamente!</p>
+    </div>
+
+    <script>
+        let selectedNumber = null;
+        let takenNumbers = JSON.parse(localStorage.getItem('takenNumbers')) || [];
+        
+        // Crear números del 1 al 100
+        const numbersDiv = document.getElementById('numbers');
+        for (let i = 1; i <= 100; i++) {
+            const num = document.createElement('div');
+            num.className = 'number';
+            num.textContent = i;
+            
+            if (takenNumbers.includes(i)) {
+                num.classList.add('taken');
+            } else {
+                num.onclick = () => {
+                    selectedNumber = i;
+                    document.getElementById('selected').textContent = i;
+                    document.querySelectorAll('.number').forEach(n => n.classList.remove('selected'));
+                    num.classList.add('selected');
+                };
+            }
+            numbersDiv.appendChild(num);
+        }
+
+        function register() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            
+            if (!selectedNumber) {
+                alert('❌ Selecciona un número primero');
+                return;
+            }
+            
+            if (!name || !email) {
+                alert('❌ Completa nombre y email');
+                return;
+            }
+
+            if (takenNumbers.includes(selectedNumber)) {
+                alert('❌ Número ya tomado. Elige otro.');
+                return;
+            }
+
+            // Registrar
+            takenNumbers.push(selectedNumber);
+            localStorage.setItem('takenNumbers', JSON.stringify(takenNumbers));
+            
+            document.getElementById('message').style.display = 'block';
+            
+            // Actualizar interfaz
+            document.querySelectorAll('.number').forEach(n => {
+                if (n.textContent == selectedNumber) {
+                    n.classList.add('taken');
+                    n.classList.remove('selected');
+                }
+            });
+            
+            // Limpiar
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('selected').textContent = '-';
+            selectedNumber = null;
+        }
+    </script>
+</body>
+</html>
